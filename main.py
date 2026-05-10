@@ -12,11 +12,8 @@ try:
     from customtkinter import *
     from typing import Literal
     from typing import cast
-    from enum import StrEnum as Enum
-    from enum import auto as enum_auto
     from pathlib import Path
     from cryptography.fernet import Fernet
-    from dataclasses import dataclass
     from tkinter.messagebox import showwarning
 except (ImportError, ImportWarning) as e:
     print(e)
@@ -48,9 +45,15 @@ except (ImportError, ImportWarning) as e:
     window.mainloop()
     sys.exit()
 
-FILE_NAME = "E:\\projects\\pycharm_projects\\password_guard_pro\\test_data.txt"
-BACKUP_FOLDER = "E:\\projects\\pycharm_projects\\password_guard_pro\\garbage"
+# Если нужны конкретные значения, а не автоматические
+FILE_NAME = None
+BACKUP_FOLDER = None
+path = Path.cwd().absolute()
 
+if FILE_NAME is None:
+    FILE_NAME = path / "passwords.encrypted"
+if BACKUP_FOLDER is None:
+    BACKUP_FOLDER = path / "backups"
 
 class PasswordManager:
     data = {}
@@ -433,7 +436,6 @@ class RecordsManipulationFrame(CTkFrame):
             super().__init__(master, **kwargs)
             self.master = master
             self.mode = mode
-            # self.callback = callback # Функция, которую запустим после нажатия. Т.к. она находится в другом классе - мне проще указать ссылку напрямую, а не ебаться через self.master
 
             if mode == "up":
                 self.configure(text="↑")
