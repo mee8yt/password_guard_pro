@@ -175,7 +175,7 @@ class LoginWindow(tk.CTkToplevel):
 
 
 class MainWindow(tk.CTk):
-    instance: MainWindow
+    instance: "MainWindow"
 
     def __init__(self):
         super().__init__()
@@ -184,6 +184,11 @@ class MainWindow(tk.CTk):
         self.title("Password Manager")
         self.geometry("768x454")
         self.resizable(width=False, height=False)
+
+        self.protocol("WM_DELETE_WINDOW", self.on_closing)
+
+        self.bind(
+            "<MouseWheel>", lambda e: self._parent_canvas.yview_scroll(int(-1 * (e.delta / 120) * 30), "units"))
 
         self.records_search_entry = CTkEntry(master=self, placeholder_text="Найти", fg_color="#242424", border_color="#2b2b2b")
         self.records_search_entry.grid(row=0, column=0, padx=10, pady=(10, 0), sticky=tk.NSEW)
@@ -215,13 +220,17 @@ class MainWindow(tk.CTk):
         self.records_frame.display_records(save_scrolling=False, _filter=widget.get())
         self.records_frame.focus_record_by_name(old_selected)
 
+    def on_closing(self):
+        PasswordManager.save()
+        self.quit()
+
     @staticmethod
     def get_sidebar_frame():
         return SidebarManager.current
 
 
 class RecordsMainFrame(CTkScrollableFrame):
-    instance: RecordsMainFrame = None
+    instance: "RecordsMainFrame" = None
 
     def __init__(self, master, **kwargs):
         super().__init__(master, **kwargs)
@@ -278,7 +287,7 @@ class RecordsMainFrame(CTkScrollableFrame):
         frame_manipulation.unfocus_manipulation_buttons()
         SidebarManager.show(EmptySidebarFrame)
 
-    def focus_record(self, button: RecordButton):
+    def focus_record(self, button: "RecordButton"):
         if not self.focused_button is None:
             self.focused_button.on_press()
         self.focused_button = button
@@ -317,7 +326,7 @@ class RecordsMainFrame(CTkScrollableFrame):
 
 
 class RecordsManipulationFrame(CTkFrame):
-    instance: RecordsManipulationFrame = None
+    instance: "RecordsManipulationFrame" = None
 
     def __init__(self, master, **kwargs):
         super().__init__(master, **kwargs),
@@ -478,7 +487,7 @@ class RecordsManipulationFrame(CTkFrame):
 
 
 class SidebarManager(ABC):
-    current: SidebarFrameAbc | None = None
+    current: "SidebarFrameAbc" = None
     parent = None
 
     @classmethod
@@ -758,4 +767,4 @@ if __name__ == "__main__":
     if PasswordManager.passed:
         app.records_frame.display_records()
         app.mainloop()
-        PasswordManager.save()
+        # PasswordManager.save()
